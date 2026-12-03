@@ -1,0 +1,19 @@
+.github/workflows/test.yml
+  s_74fb8c434ec9e3::t_d8bc1b34fd705c 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1eacd8381a2cbfd0e97a8511b94e53c34af71c61",
+  "prompts": {},
+  "sessions": {
+    "s_74fb8c434ec9e3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23b46-7464-7502-9af8-d90c268d9dcd",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "Alex Hall <alex.mojaki@gmail.com>"
+    }
+  }
+}
