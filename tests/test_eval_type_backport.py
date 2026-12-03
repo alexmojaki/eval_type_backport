@@ -32,11 +32,10 @@ def eval_kwargs(code: str):
                     },
                 )
                 try:
-                    eval_type_backport(t.ForwardRef(code), **kwargs)
+                    with contextlib.suppress(TypeError):
+                        eval_type_backport(t.ForwardRef(code), **kwargs)
                 except NameError:
                     continue
-                except Exception:
-                    pass
                 result.append(kwargs)
     assert len(result) >= 8
     return result
