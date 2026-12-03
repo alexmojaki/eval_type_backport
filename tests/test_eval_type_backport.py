@@ -108,10 +108,14 @@ def test_eval_type_backport():
     )
     if hasattr(t, 'Literal'):
         check_eval('t.Literal[1]', t.Literal[1])
-        check_eval('t.Literal[1] | t.Literal[2]', t.Union[t.Literal[1], t.Literal[2]])
+        # The runtime keeps this as a Union, so the literal members must stay separate.
+        check_eval(
+            't.Literal[1] | t.Literal[2]',
+            t.Union[t.Literal[1], t.Literal[2]],  # noqa: PYI030
+        )
         check_eval(
             't.List[t.Literal[1] | t.Literal[2]]',
-            t.List[t.Union[t.Literal[1], t.Literal[2]]],
+            t.List[t.Union[t.Literal[1], t.Literal[2]]],  # noqa: PYI030
         )
 
 
