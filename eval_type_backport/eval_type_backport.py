@@ -135,7 +135,7 @@ class BackportTransformer(ast.NodeTransformer):
             attr = f'__forward_{attr}__'
             if hasattr(original_ref, attr):
                 setattr(ref, attr, getattr(original_ref, attr))
-        ref.__forward_code__ = compile(node, '<node>', 'eval')
+        typing.cast(Any, ref).__forward_code__ = compile(node, '<node>', 'eval')
         return typing._eval_type(  # type: ignore
             ref, self.globalns, self.localns
         )
