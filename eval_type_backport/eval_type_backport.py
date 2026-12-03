@@ -135,7 +135,7 @@ class BackportTransformer(ast.NodeTransformer):
             attr = f'__forward_{attr}__'
             if hasattr(original_ref, attr):
                 setattr(ref, attr, getattr(original_ref, attr))
-        ref.__forward_code__ = compile(node, '<node>', 'eval')
+        setattr(ref, '__forward_code__', compile(node, '<node>', 'eval'))
         return typing._eval_type(  # type: ignore
             ref, self.globalns, self.localns
         )
@@ -169,10 +169,10 @@ class BackportTransformer(ast.NodeTransformer):
             return self._call(self.safe_subscript_name, [node.value, slice_value])
 
 
-if hasattr(typing.ForwardRef, "_evaluate"):
+if hasattr(typing.ForwardRef, '_evaluate'):
     original_evaluate = typing.ForwardRef._evaluate
 else:
-    original_evaluate = typing.ForwardRef.evaluate
+    original_evaluate = getattr(typing.ForwardRef, 'evaluate')
 
 
 if sys.version_info[:2] >= (3, 10):
