@@ -36,13 +36,13 @@ jobs:
       matrix:
         os: [ ubuntu, macos, windows ]
         eol: [ false ]
-        python-version: [ '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', 'pypy3.8', 'pypy3.9', 'pypy3.10' ]
+        python-version: [ '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15', '3.16-dev', 'pypy3.8', 'pypy3.9', 'pypy3.10' ]
         include:
         - os: ubuntu
           python-version: '3.7'
           eol: true
 
-    runs-on: ${{ matrix.os }}-latest
+    runs-on: ${{ matrix.os == 'ubuntu' && 'ubuntu-24.04' || format('{0}-latest', matrix.os) }}
 
     steps:
     - uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
       run: |
         python --version
         pip install --upgrade pip
-        pip install --upgrade coveralls .[tests]
+        pip install --upgrade 'typer<0.29' coveralls .[tests]
     - name: Test
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

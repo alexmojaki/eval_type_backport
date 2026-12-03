@@ -15,7 +15,10 @@ from eval_type_backport.eval_type_backport import new_generic_types, safe_subscr
 str((collections, contextlib, re))  # mark these as used (by eval calls)
 
 
-eval_type = t._eval_type  # type: ignore[attr-defined]
+def eval_type(ref, globalns=None, localns=None, *args, **kwargs):
+    if sys.version_info[:2] >= (3, 15) and not args and 'type_params' not in kwargs:
+        kwargs['type_params'] = None
+    return t._eval_type(ref, globalns, localns, *args, **kwargs)  # type: ignore
 
 
 def eval_kwargs(code: str):
@@ -401,7 +404,10 @@ def test_copy_forward_ref_attrs():
     ref = t.ForwardRef(
         't.ClassVar[int | str]',
         is_argument=False,
-        **({} if sys.version_info < (3, 9, 8) else {'is_class': True}),
+        **t.cast(
+            t.Dict[str, t.Any],
+            {} if sys.version_info < (3, 9, 8) else {'is_class': True},
+        ),
     )
     eval_type_backport(ref, globalns=globals(), localns=locals())
 
@@ -413,13 +419,14 @@ def test_install_patch_supports_get_type_hints():
     class Foo:
         value: int | str
 
-    original_evaluate = t.ForwardRef._evaluate
+    _evaluate_attr = '_evaluate' if hasattr(t.ForwardRef, '_evaluate') else 'evaluate'
+    original_evaluate = getattr(t.ForwardRef, _evaluate_attr)
     try:
         install_patch()
         assert t.get_type_hints(Foo) == {'value': t.Union[int, str]}
         if sys.version_info[:2] < (3, 10):
-            assert t.ForwardRef._evaluate is ForwardRef._evaluate
+            assert getattr(t.ForwardRef, _evaluate_attr) is ForwardRef._evaluate
         else:
-            assert t.ForwardRef._evaluate is original_evaluate
+            assert getattr(t.ForwardRef, _evaluate_attr) is original_evaluate
     finally:
-        t.ForwardRef._evaluate = original_evaluate
+        setattr(t.ForwardRef, _evaluate_attr, original_evaluate)
