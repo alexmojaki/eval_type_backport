@@ -25,7 +25,11 @@ def eval_kwargs(code: str):
             for try_default in (True, False):
                 kwargs = t.cast(
                     t.Dict[str, t.Any],
-                    dict(globalns=globalns, localns=localns, try_default=try_default),
+                    {
+                        'globalns': globalns,
+                        'localns': localns,
+                        'try_default': try_default,
+                    },
                 )
                 try:
                     eval_type_backport(t.ForwardRef(code), **kwargs)
