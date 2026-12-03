@@ -60,7 +60,7 @@ jobs:
       run: |
         python --version
         pip install --upgrade pip
-        pip install --upgrade coveralls .[tests]
+        pip install --upgrade 'typer<0.29' coveralls .[tests]
     - name: Test
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
