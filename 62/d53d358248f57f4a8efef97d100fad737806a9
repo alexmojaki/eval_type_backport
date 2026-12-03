@@ -1,0 +1,19 @@
+eval_type_backport/eval_type_backport.py
+  s_74fb8c434ec9e3::t_5aa23e8b9f790b 134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "62d53d358248f57f4a8efef97d100fad737806a9",
+  "prompts": {},
+  "sessions": {
+    "s_74fb8c434ec9e3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23b46-7464-7502-9af8-d90c268d9dcd",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "Alex Hall <alex.mojaki@gmail.com>"
+    }
+  }
+}
