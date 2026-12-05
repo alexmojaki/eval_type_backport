@@ -131,11 +131,11 @@ class BackportTransformer(ast.NodeTransformer):
         original_ref: typing.ForwardRef,
     ) -> Any:
         ref = typing.ForwardRef(ast.dump(node))
-        for attr in 'is_argument is_class module'.split():
+        for attr in ['is_argument', 'is_class', 'module']:
             attr = f'__forward_{attr}__'
             if hasattr(original_ref, attr):
                 setattr(ref, attr, getattr(original_ref, attr))
-        setattr(ref, '__forward_code__', compile(node, '<node>', 'eval'))
+        typing.cast(Any, ref).__forward_code__ = compile(node, '<node>', 'eval')
         return typing._eval_type(  # type: ignore
             ref, self.globalns, self.localns
         )
@@ -172,7 +172,7 @@ class BackportTransformer(ast.NodeTransformer):
 if hasattr(typing.ForwardRef, '_evaluate'):
     original_evaluate = typing.ForwardRef._evaluate
 else:
-    original_evaluate = getattr(typing.ForwardRef, 'evaluate')
+    original_evaluate = typing.cast(Any, typing.ForwardRef).evaluate
 
 
 if sys.version_info[:2] >= (3, 10):
