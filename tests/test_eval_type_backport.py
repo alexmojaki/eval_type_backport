@@ -25,14 +25,17 @@ def eval_kwargs(code: str):
             for try_default in (True, False):
                 kwargs = t.cast(
                     t.Dict[str, t.Any],
-                    dict(globalns=globalns, localns=localns, try_default=try_default),
+                    {
+                        'globalns': globalns,
+                        'localns': localns,
+                        'try_default': try_default,
+                    },
                 )
                 try:
-                    eval_type_backport(t.ForwardRef(code), **kwargs)
+                    with contextlib.suppress(TypeError):
+                        eval_type_backport(t.ForwardRef(code), **kwargs)
                 except NameError:
                     continue
-                except Exception:
-                    pass
                 result.append(kwargs)
     assert len(result) >= 8
     return result
@@ -105,10 +108,14 @@ def test_eval_type_backport():
     )
     if hasattr(t, 'Literal'):
         check_eval('t.Literal[1]', t.Literal[1])
-        check_eval('t.Literal[1] | t.Literal[2]', t.Union[t.Literal[1], t.Literal[2]])
+        # The runtime keeps this as a Union, so the literal members must stay separate.
+        check_eval(
+            't.Literal[1] | t.Literal[2]',
+            t.Union[t.Literal[1], t.Literal[2]],  # noqa: PYI030
+        )
         check_eval(
             't.List[t.Literal[1] | t.Literal[2]]',
-            t.List[t.Union[t.Literal[1], t.Literal[2]]],
+            t.List[t.Union[t.Literal[1], t.Literal[2]]],  # noqa: PYI030
         )
 
 
@@ -401,7 +408,10 @@ def test_copy_forward_ref_attrs():
     ref = t.ForwardRef(
         't.ClassVar[int | str]',
         is_argument=False,
-        **({} if sys.version_info < (3, 9, 8) else {'is_class': True}),
+        **t.cast(
+            t.Dict[str, t.Any],
+            {} if sys.version_info < (3, 9, 8) else {'is_class': True},
+        ),
     )
     eval_type_backport(ref, globalns=globals(), localns=locals())
 
