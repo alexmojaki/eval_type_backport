@@ -169,7 +169,10 @@ class BackportTransformer(ast.NodeTransformer):
             return self._call(self.safe_subscript_name, [node.value, slice_value])
 
 
-original_evaluate = typing.ForwardRef._evaluate
+if hasattr(typing.ForwardRef, '_evaluate'):
+    original_evaluate = typing.ForwardRef._evaluate
+else:
+    original_evaluate = typing.cast(Any, typing.ForwardRef).evaluate
 
 
 if sys.version_info[:2] >= (3, 10):
@@ -223,6 +226,8 @@ if sys.version_info[:2] >= (3, 10):
         **kwargs: Any,
     ) -> Any:
         """Alias to typing._eval_type (Python 3.10+)."""
+        if sys.version_info[:2] >= (3, 15) and not args and 'type_params' not in kwargs:
+            kwargs['type_params'] = None
         return typing._eval_type(value, globalns, localns, *args, **kwargs)  # type: ignore
 
 else:
